@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #3B075B;
+  --color-dark: #26043D;
+  --color-gold: #D5A52E;
+  --color-gold-soft: #E8C66B;
+  --color-ivory: #FAF8F0;
+  --color-charcoal: #292630;
+  --color-muted: #77717D;
+  --color-light-gray: #F1EFF3;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #FAF8F0;
+  color: #292630;
+  font-family: 'Alexandria', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.dark body {
+  background-color: #1A022B;
+  color: #FAF8F0;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D5A52E40;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D5A52E80;
+}
+
+/* Focus outline standard */
+*:focus-visible {
+  outline: 2px solid #D5A52E;
+  outline-offset: 2px;
+}

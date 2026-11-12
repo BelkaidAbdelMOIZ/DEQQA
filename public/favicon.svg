@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#3B075B"/>
+  <!-- Gold accent circle dots -->
+  <circle cx="28" cy="18" r="4" fill="#D5A52E"/>
+  <circle cx="38" cy="18" r="4" fill="#E8C66B"/>
+  <!-- Stylized Arabic Daal / Qaf curve in soft gold -->
+  <path d="M18 42C18 32 26 26 36 26C44 26 48 31 48 37C48 44 41 46 32 46H18" stroke="#FAF8F0" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Pen Nib Accent in Gold -->
+  <path d="M42 46L50 36L54 40L46 50Z" fill="#D5A52E"/>
+  <path d="M50 36L54 40" stroke="#FAF8F0" stroke-width="1.5"/>
+</svg>
