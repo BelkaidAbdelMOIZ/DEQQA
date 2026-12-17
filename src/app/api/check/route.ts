@@ -63,11 +63,10 @@ export async function POST(req: NextRequest) {
       statistics,
     });
   } catch (error: any) {
-    console.error('API Check Error:', error);
+    console.error('API Check Error:', error?.name);
     return NextResponse.json(
       {
-        error: 'An internal error occurred during linguistic processing.',
-        details: error?.message || 'Unknown error',
+        error: 'An internal error occurred during linguistic processing.'
       },
       { status: 500 }
     );

@@ -147,7 +147,7 @@ export async function improveWritingStyle(
         }
       }
     } catch (e) {
-      console.warn('AI call failed, falling back to rule-based engine', e);
+      console.warn('AI call failed, falling back to rule-based engine', (e as Error)?.name);
     }
   }
 
@@ -175,10 +175,10 @@ export async function improveWritingStyle(
 }
 
 async function callGeminiApi(promptText: string, key: string): Promise<string | null> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent`;
   const response = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
       contents: [
         {

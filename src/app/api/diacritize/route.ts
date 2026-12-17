@@ -23,23 +23,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { diacritizedText, engineUsed, error } = await diacritizeArabicText(text);
+    const result = await diacritizeArabicText(text);
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: 503 });
+    }
     const statistics = calculateTextStatistics(text);
     const processingTimeMs = Date.now() - startTime;
 
     return NextResponse.json({
       originalText: text,
-      processedText: diacritizedText,
+      processedText: result.diacritizedText,
       detectedLanguage: 'ar',
       issues: [],
-      engineUsed,
-      warning: error,
+      engineUsed: result.engineUsed,
       processingTimeMs,
       statistics,
     });
   } catch (err: any) {
     return NextResponse.json(
-      { error: 'Failed to complete diacritization.', details: err?.message },
+      { error: 'Failed to complete diacritization.' },
       { status: 500 }
     );
   }

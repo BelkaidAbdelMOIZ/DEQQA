@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     return NextResponse.json(
-      { error: 'Failed to analyze text.', details: err?.message },
+      { error: 'Failed to analyze text.' },
       { status: 500 }
     );
   }

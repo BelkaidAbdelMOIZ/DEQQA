@@ -223,7 +223,7 @@ export const Workspace: React.FC<WorkspaceProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text: inputText,
-          userApiKey,
+          userApiKey: userApiKey?.startsWith('AIza') ? userApiKey : undefined,
         }),
       });
 

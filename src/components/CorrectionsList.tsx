@@ -27,8 +27,8 @@ export const CorrectionsList: React.FC<CorrectionsListProps> = ({ issues, lang }
         </h4>
         <p className="text-xs text-brand-muted dark:text-brand-ivory/60 max-w-md mx-auto">
           {isAr
-            ? 'النص يخلو من الأخطاء النحوية أو الإملائية أو الترقيمية الشائعة.'
-            : 'No typical orthographic, grammatical, or punctuation issues were detected in this segment.'}
+            ? 'لم تكتشف القواعد الحالية أخطاء. هذا لا يعني أن النص خالٍ منها.'
+            : 'The current rules found nothing. This does not mean the text is error-free.'}
         </p>
       </div>
     );
@@ -114,6 +114,16 @@ export const CorrectionsList: React.FC<CorrectionsListProps> = ({ issues, lang }
                   {badge.label}
                 </span>
 
+                <span className="text-[11px] font-semibold text-brand-muted dark:text-brand-ivory/70">
+                  {issue.confidence === 'medium'
+                    ? isAr
+                      ? 'اقتراح لم يُطبَّق: راجع السياق'
+                      : 'Suggestion, not applied: check the context'
+                    : isAr
+                    ? 'طُبِّق'
+                    : 'Applied'}
+                </span>
+
                 {issue.ruleId && (
                   <span className="text-[10px] text-brand-muted dark:text-brand-ivory/50 font-mono">
                     {issue.ruleId}
@@ -123,7 +133,7 @@ export const CorrectionsList: React.FC<CorrectionsListProps> = ({ issues, lang }
 
               {/* Transformation snippet */}
               <div className="flex items-center gap-2.5 my-2.5 p-2 rounded-lg bg-brand-ivory dark:bg-brand-purple-night/60 border border-brand-lightGray dark:border-brand-purple-surface/80">
-                <span className="text-sm font-semibold line-through text-brand-error/90 bg-red-50 dark:bg-red-950/40 px-2 py-0.5 rounded">
+                <span className={`${issue.confidence === 'medium' ? '' : 'line-through '}text-sm font-semibold text-brand-error/90 bg-red-50 dark:bg-red-950/40 px-2 py-0.5 rounded`}>
                   {issue.originalText}
                 </span>
                 <ArrowIcon className="w-3.5 h-3.5 text-brand-gold-dark dark:text-brand-gold-soft flex-shrink-0" />

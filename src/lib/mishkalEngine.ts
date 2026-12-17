@@ -1,66 +1,38 @@
-export async function diacritizeArabicText(
-  text: string
-): Promise<{ diacritizedText: string; engineUsed: string; error?: string }> {
-  if (!text || text.trim() === '') {
-    return { diacritizedText: '', engineUsed: 'Mishkal Engine' };
-  }
+export type DiacritizeResult =
+  | { ok: true; diacritizedText: string; engineUsed: string }
+  | { ok: false; error: string };
 
+const FAILURE: DiacritizeResult = {
+  ok: false,
+  error: 'تعذّر التشكيل: خدمة التشكيل الخارجية غير متاحة أو أعادت نتيجة غير صالحة. لم يتغيّر نصك.',
+};
+
+const HARAKAT = /[\u064B-\u0652\u0670]/g;
+const harakatCount = (t: string) => (t.match(HARAKAT) || []).length;
+const letters = (t: string) => (t.match(/\p{L}/gu) || []).join('');
+
+// There is deliberately no local fallback: vowelling particles without context
+// (مَن / مِن، إنْ / إنَّ) would invent diacritics.
+export async function diacritizeArabicText(text: string): Promise<DiacritizeResult> {
   try {
-    const encodedText = encodeURIComponent(text);
-    const url = `http://tahadz.com/mishkal/ajaxGet?text=${encodedText}&action=TashkeelText`;
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
-
+    // HTTPS only: the user's text must never travel unencrypted.
+    const url = `https://tahadz.com/mishkal/ajaxGet?text=${encodeURIComponent(text)}&action=TashkeelText`;
     const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Accept': 'application/json',
-      },
-      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(8000),
     });
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      throw new Error(`Mishkal service responded with status ${response.status}`);
-    }
+    if (!response.ok) return FAILURE;
 
     const data = await response.json();
-    if (data && typeof data.result === 'string') {
-      return {
-        diacritizedText: data.result.trim(),
-        engineUsed: 'Mishkal Arabic Vocalization Engine',
-      };
+    const result = typeof data?.result === 'string' ? data.result.trim() : '';
+
+    // Reject output that added no diacritics or altered the letters.
+    if (harakatCount(result) <= harakatCount(text) || letters(result) !== letters(text)) {
+      return FAILURE;
     }
-
-    throw new Error('Invalid format received from Tashkeel server');
-  } catch (err: any) {
-    // Graceful fallback: basic syntactic diacritics for common particles
-    const fallback = applyBasicSyntacticDiacritics(text);
-    return {
-      diacritizedText: fallback,
-      engineUsed: 'DEQQA Syntactic Particles Engine (Fallback)',
-      error: 'الخادم السحابي للتشكيل غير متاح حالياً؛ تم تطبيق التشكيل النحوي الأساسي.',
-    };
+    return { ok: true, diacritizedText: result, engineUsed: 'Mishkal (tahadz.com)' };
+  } catch {
+    return FAILURE;
   }
-}
-
-function applyBasicSyntacticDiacritics(text: string): string {
-  // Adds standard vocalization to prepositions and essential particles
-  return text
-    .replace(/\bفي\b/g, 'فِي')
-    .replace(/\bمن\b/g, 'مِنْ')
-    .replace(/\bعن\b/g, 'عَنْ')
-    .replace(/\bإلى\b/g, 'إِلَى')
-    .replace(/\bعلى\b/g, 'عَلَى')
-    .replace(/\bأن\b/g, 'أَنْ')
-    .replace(/\bإن\b/g, 'إِنَّ')
-    .replace(/\bلا\b/g, 'لَا')
-    .replace(/\bما\b/g, 'مَا')
-    .replace(/\bلم\b/g, 'لَمْ')
-    .replace(/\bلن\b/g, 'لَنْ')
-    .replace(/\bثم\b/g, 'ثُمَّ')
-    .replace(/\bحتى\b/g, 'حَتَّى')
-    .replace(/\bأو\b/g, 'أَوْ');
 }

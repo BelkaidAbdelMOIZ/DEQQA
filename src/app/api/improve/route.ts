@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     return NextResponse.json(
-      { error: 'Failed to complete style refinement.', details: err?.message },
+      { error: 'Failed to complete style refinement.' },
       { status: 500 }
     );
   }

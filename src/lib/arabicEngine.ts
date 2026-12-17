@@ -1,10 +1,15 @@
-import { LinguisticIssue, IssueCategory } from './types';
+import type { LinguisticIssue, IssueCategory, Confidence } from './types';
 
 interface RuleDefinition {
   id: string;
   category: IssueCategory;
   regex: RegExp;
   replace: (target: string, ...args: any[]) => string;
+  /**
+   * 'high'  : unambiguous from the surface form, applied automatically.
+   * 'medium': the original may be correct in some context, suggested only.
+   */
+  confidence: (target: string, text: string) => Confidence;
   message: {
     ar: string;
     en: string;
@@ -19,15 +24,28 @@ interface RuleDefinition {
   };
 }
 
-// Arabic Unicode word boundary wrapper with optional proclitic prefixes
+// Whole-word matcher. A word character is any letter, combining mark, digit or "_",
+// so Arabic punctuation (، ؛ ؟) ends a word. Lookarounds consume no separators.
 function arWord(pattern: string): RegExp {
-  return new RegExp(`(?:^|[^\\u0600-\\u06FF\\w])(${pattern})(?=[^\\u0600-\\u06FF\\w]|$)`, 'gu');
+  return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_])(${pattern})(?![\\p{L}\\p{M}\\p{N}_])`, 'gu');
 }
+
+const ALWAYS = (): Confidence => 'high';
+const SUGGEST = (): Confidence => 'medium';
+const stripProclitic = (w: string) => w.replace(/^[وف]/, '');
+
+// Stems where a hamza under the alif of "است" is certainly wrong
+// (unlike إستبرق, إستونيا, إستاد ...).
+const WASL_IST_STEMS = /إست(خد|خر|ثم|قب|عم|مر|طا|فا|قل|قر|ير|نتا|عدا)/;
+
+// Bare forms that are also another valid word (معنيّ، أولي، دعويّ، المرضيّ ...)
+const AMBIGUOUS_MAQSURA = /(اولي|المرضي|دعوي|فتاوي|فتوي|معني|ادني|اقصي|اعلي)$/;
 
 const ARABIC_RULES: RuleDefinition[] = [
   // 1. Inshallah vs Insha'allah
   {
     id: 'AR_INSHALLAH',
+    confidence: (m) => (/\s/.test(m) ? 'medium' : 'high'),
     category: 'grammar',
     regex: arWord('[وف]?إنشاء\\s*الله'),
     replace: (m) => {
@@ -51,6 +69,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 2. Hamzat Al-Wasl in Form X (ist-) with prefixes
   {
     id: 'AR_HAMZA_WASL_IST',
+    confidence: (m) => (WASL_IST_STEMS.test(m) ? 'high' : 'medium'),
     category: 'spelling',
     regex: arWord('[وفلكب]?(?:ال)?إست[أ-ي]{3,}'),
     replace: (m) => m.replace('إست', 'است'),
@@ -71,6 +90,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 3. Hamzat Wasl in Form VIII (iftial) with prefixes
   {
     id: 'AR_HAMZA_WASL_EFTIAL',
+    confidence: ALWAYS,
     category: 'spelling',
     regex: arWord('[وفلكب]?(?:ال)?إ(جتماع|قتصاد|نتصار|بتسام|تفاق|ختيار|هتمام|كتشاف|عتماد|نتقال)'),
     replace: (m) => m.replace(/إ(?=جتماع|قتصاد|نتصار|بتسام|تفاق|ختيار|هتمام|كتشاف|عتماد|نتقال)/, 'ا'),
@@ -91,6 +111,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 4. Missing Hamzat Qat' in initial nouns with prefixes
   {
     id: 'AR_HAMZA_QAT_COMMON',
+    confidence: (m) => (m.endsWith('اعلام') ? 'medium' : 'high'),
     category: 'spelling',
     regex: arWord('[وفلكب]?ال(انترنت|انجاز|ادارة|اعلام|ارقام|افضل|اكبر|اصغر|احسن|اهم)'),
     replace: (m) => {
@@ -130,6 +151,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 5. Bare nouns needing Hamzat Qat'
   {
     id: 'AR_HAMZA_QAT_STANDALONE',
+    confidence: (m) => (m.endsWith('اعمال') ? 'medium' : 'high'),
     category: 'spelling',
     regex: arWord('[وفلكب]?(اهمية|اكثر|اكبر|اصغر|احسن|افضل|انسان|ارقام|ايام|اسبوع|اشخاص|انواع|اعمال)'),
     replace: (m) => {
@@ -172,6 +194,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 6. Prepositions: Ali vs Ala, Ila, Fi
   {
     id: 'AR_PREPOSITIONS_SPELLING',
+    confidence: (m) => (/^[وف](الي)$/.test(m) ? 'medium' : 'high'),
     category: 'spelling',
     regex: arWord('[وف]?(الي|حتي|فى)'),
     replace: (m) => {
@@ -199,6 +222,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 7. Alif Maqsura vs Ya in common verbs/nouns
   {
     id: 'AR_ALIF_MAQSURA_COMMON',
+    confidence: (m) => (AMBIGUOUS_MAQSURA.test(m) ? 'medium' : 'high'),
     category: 'spelling',
     regex: arWord('[وفلكب]?(?:ال)?(اخري|اولي|المستشفي|المرضي|دعوي|فتاوي|فتوي|معني|مغزي|ادني|اقصي|اعلي)'),
     replace: (m) => {
@@ -240,6 +264,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 8. Taa Marbuta vs Haa with prefixes
   {
     id: 'AR_TAA_MARBUTA',
+    confidence: (m) => (/^[وفبك]?ال|^[وف]?لل/.test(m) ? 'high' : 'medium'),
     category: 'spelling',
     regex: arWord('[وفلكب]?(?:ال)?(مدرسه|جامعه|شركه|مكتبه|حديقه|طاوله|مدينه|قريه|حياه|لغه|ثقافه|دقه|معرفه|تقنيه|منظمه|حكومه|دراسه|هامه)'),
     replace: (m) => `${m.slice(0, -1)}ة`,
@@ -260,6 +285,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 9. Incorrect Taa Marbuta on pronoun suffix (له, وجه, شبه)
   {
     id: 'AR_HAA_PRONOUN',
+    confidence: (m) => (/(منة|علية|شبة|عنة)$/.test(m) ? 'medium' : 'high'),
     category: 'spelling',
     regex: arWord('[وفلكب]?(لة|منة|عنة|فية|علية|إلية|وجة|شبة|مياة|تجاة)'),
     replace: (m) => `${m.slice(0, -1)}ه`,
@@ -280,6 +306,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 10. Tanween Fath with Alif
   {
     id: 'AR_TANWEEN_FATH',
+    confidence: (m) => (/^(شكرا|جدا|دائما|حقا|طبعا|فورا|غالبا|مجددا|مرحبا)$/.test(stripProclitic(m)) ? 'medium' : 'high'),
     category: 'spelling',
     regex: arWord('[وف]?(شكرا|شكرأ|شكرن|جدا|جدأ|جدن|ايضا|ايضأ|دائما|دائمأ|حقا|حقأ|طبعا|فورا|غالبا|مجددا|مرحبا)'),
     replace: (m) => {
@@ -322,6 +349,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 11. Tanween Fath on Hamza preceded by Alif
   {
     id: 'AR_HAMZA_NO_EXTRA_ALIF',
+    confidence: ALWAYS,
     category: 'spelling',
     regex: arWord('[وف]?(مساءا|مساءاً|بناءا|بناءاً|رجاءا|رجاءاً|سماءا|سماءاً|هواءا|هواءاً)'),
     replace: (m) => {
@@ -345,6 +373,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 12. Omission of Nun in Jussive / Subjunctive (الأفعال الخمسة)
   {
     id: 'AR_FIVE_VERBS_JUSSIVE',
+    confidence: (m, text) => (m.startsWith('لم') && text.includes('؟') ? 'medium' : 'high'),
     category: 'grammar',
     regex: arWord('(?:لم|لن|كي)\\s+(?:يفعلون|يذهبون|يكتبون|يعلمون|يعملون|يقولون|يريدون|يستطيعون)'),
     replace: (m) => {
@@ -371,6 +400,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 13. Demonstratives (هاذا -> هذا)
   {
     id: 'AR_DEMONSTRATIVE_SPELLING',
+    confidence: ALWAYS,
     category: 'spelling',
     regex: arWord('[وف]?(هاذا|هاذه|هاؤلاء|لاكن)'),
     replace: (m) => {
@@ -401,6 +431,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 14. Mabruk vs Mubarak
   {
     id: 'AR_MABRUK_MUBARAK',
+    confidence: SUGGEST,
     category: 'style',
     regex: arWord('(?:ألف\\s+|الف\\s+)?مبروك'),
     replace: () => 'مبارك',
@@ -421,6 +452,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 15. Clunky Verbal Noun "قام بـ"
   {
     id: 'AR_CLUNKY_QAMA_BI',
+    confidence: SUGGEST,
     category: 'clunky_phrase',
     regex: arWord('[وف]?(?:قام|قامت)\\s+(?:ال[أ-ي]+|بـ?إجراء|بـ?عمل|بـ?دراسة|بـ?تنفيذ|بـ?كتابة|بـ?إعداد)'),
     replace: (m) => {
@@ -459,6 +491,7 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 16. Definite article on "Ghayr" (الغير مفهوم -> غير المفهوم)
   {
     id: 'AR_GHAYR_ARTICLE',
+    confidence: SUGGEST,
     category: 'grammar',
     regex: arWord('[وف]?الغير\\s+([أ-ي]+)'),
     replace: (m) => {
@@ -484,8 +517,10 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 17. Arabic Punctuation: commas, question marks, semicolons
   {
     id: 'AR_PUNCTUATION_SYMBOLS',
+    confidence: ALWAYS,
     category: 'punctuation',
-    regex: /([,?;])(?=[\s\u0600-\u06FF]|$)/gu,
+    // only after Arabic text, so English quotations keep their own punctuation
+    regex: /(?<=\p{Script=Arabic}[\p{M}\s"»)\]]*)[,?;](?=[\s\u0600-\u06FF]|$)/gu,
     replace: (match) => {
       if (match === ',') return '،';
       if (match === '?') return '؟';
@@ -509,9 +544,15 @@ const ARABIC_RULES: RuleDefinition[] = [
   // 18. Spacing before punctuation
   {
     id: 'AR_SPACE_BEFORE_PUNCTUATION',
+    confidence: ALWAYS,
     category: 'typography',
-    regex: /\s+([،؟؛.!:])(?=[\s\u0600-\u06FF]|$)/gu,
-    replace: (m: string, p1?: string) => p1 || m.trim(),
+    // No capture group: the whole match (space + mark) is replaced.
+    // ":" is excluded (times, ratios) and line breaks are never removed.
+    regex: /(?<=[\p{L}\p{M}\p{N}»")\]])[ \t]+[،؛؟.!,;?](?=\s|$)/gu,
+    replace: (m: string) => {
+      const mark = m.trim();
+      return ({ ',': '،', ';': '؛', '?': '؟' } as Record<string, string>)[mark] ?? mark;
+    },
     message: {
       ar: 'حذف المسافة الزائدة قبل علامة الترقيم',
       en: 'Remove unnecessary whitespace before punctuation',
@@ -554,6 +595,7 @@ export function checkArabicText(text: string): { correctedText: string; issues: 
           replacement: replacementSnippet,
           message: rule.message,
           explanation: rule.explanation,
+          confidence: rule.confidence(targetSnippet, text),
           ruleId: rule.id,
           ruleCategory: rule.category,
           howToAvoid: rule.howToAvoid,
@@ -562,26 +604,31 @@ export function checkArabicText(text: string): { correctedText: string; issues: 
     }
   }
 
-  // Deduplicate and apply replacements from right to left
-  const uniqueIssues = issues.filter(
-    (issue, index, self) =>
-      index === self.findIndex((o) => o.offset === issue.offset && o.length === issue.length)
-  );
+  // Keep non-overlapping issues only (the longer span wins), otherwise
+  // applying one edit would shift or corrupt another.
+  issues.sort((a, b) => a.offset - b.offset || b.length - a.length);
+  const accepted: LinguisticIssue[] = [];
+  let end = 0;
+  for (const issue of issues) {
+    if (issue.offset >= end) {
+      accepted.push(issue);
+      end = issue.offset + issue.length;
+    }
+  }
 
-  uniqueIssues.sort((a, b) => b.offset - a.offset);
-
-  for (const issue of uniqueIssues) {
+  // Apply high-confidence edits only, from right to left
+  for (let i = accepted.length - 1; i >= 0; i--) {
+    const issue = accepted[i];
+    if (issue.confidence !== 'high') continue;
     corrected =
       corrected.substring(0, issue.offset) +
       issue.replacement +
       corrected.substring(issue.offset + issue.length);
   }
 
-  uniqueIssues.sort((a, b) => a.offset - b.offset);
-
   return {
     correctedText: corrected,
-    issues: uniqueIssues,
+    issues: accepted,
   };
 }
 

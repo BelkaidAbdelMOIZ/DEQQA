@@ -88,12 +88,12 @@ export default function AboutPage() {
             <div className="p-6 rounded-xl bg-white dark:bg-brand-purple-surface/40 border border-brand-lightGray dark:border-brand-purple-surface shadow-subtle">
               <HeartHandshake className="w-6 h-6 text-brand-gold-elegant mb-3" />
               <h3 className="text-base font-bold text-brand-purple-deep dark:text-brand-ivory mb-2 font-arabic">
-                {isAr ? 'احترام الخصوصية' : 'Zero Data Harvesting'}
+                {isAr ? 'احترام الخصوصية' : 'Privacy'}
               </h3>
               <p className="text-xs text-brand-muted dark:text-brand-ivory/70 leading-relaxed">
                 {isAr
-                  ? 'نصوصك ملك لك وحدك؛ لا نقوم بتسجيل أو تخزين أو استغلال كتاباتك في تدريب نماذج.'
-                  : 'Your writing belongs solely to you; we never persist, log, or harvest your text for model training.'}
+                  ? 'لا نحفظ نصوصك ولا ندرّب عليها نماذج. بعض الميزات تستعين بخدمات خارجية مذكورة في سياسة الخصوصية.'
+                  : 'We do not save your text or train models on it. Some features use external services listed in the privacy policy.'}
               </p>
             </div>
           </div>

@@ -40,8 +40,8 @@ export default function PrivacyPage() {
             </h1>
             <p className="text-base text-brand-muted dark:text-brand-ivory/80 max-w-2xl mx-auto leading-relaxed">
               {isAr
-                ? 'نحن ندرك أن نصوصك ومراسلاتك قد تتضمن معلومات شخصية أو مهنية حساسة. فيما يلي التزامنا الصارم بحماية خصوصيتك.'
-                : 'We recognize that your drafts may contain sensitive personal or professional information. Here is our unequivocal commitment to protecting your text.'}
+                ? 'تُعالَج نصوصك على خادم دقّة، وتُرسَل بعض الميزات نصَّك إلى خدمات خارجية. هذا بيان ما يحدث فعلاً.'
+                : 'Your text is processed on the DEQQA server, and some features send it to external services. This is what actually happens.'}
             </p>
           </div>
 
@@ -52,12 +52,12 @@ export default function PrivacyPage() {
                 <Server className="w-5 h-5 text-brand-gold-elegant" />
               </div>
               <h2 className="text-base font-bold text-brand-purple-deep dark:text-brand-ivory font-arabic">
-                {isAr ? '1. انعدام التخزين الدائم للنصوص' : '1. Zero Permanent Text Storage'}
+                {isAr ? '1. التخزين والاستضافة' : '1. Storage & Hosting'}
               </h2>
               <p className="text-xs sm:text-sm text-brand-muted dark:text-brand-ivory/70 leading-relaxed">
                 {isAr
-                  ? 'تتم معالجة نصوصك لحظياً في الذاكرة المؤقتة أثناء طلب التدقيق فقط، ولا يتم حفظ أي جزء من نصوصك في قواعد بيانات أو ملفات سجل خادم دائمة.'
-                  : 'Your text is processed strictly in-memory during execution. No user drafts or sentences are ever saved to persistent databases or server log files.'}
+                  ? 'لا تحفظ شيفرة دقّة نصوصك في قاعدة بيانات ولا تكتبها في سجلاتها. التطبيق مستضاف على Vercel التي تعالج الطلبات وفق سياستها.'
+                  : 'DEQQA code does not save your text to a database or write it to its logs. The app is hosted on Vercel, which processes requests under its own policy.'}
               </p>
             </div>
 
@@ -66,12 +66,12 @@ export default function PrivacyPage() {
                 <EyeOff className="w-5 h-5 text-brand-gold-elegant" />
               </div>
               <h2 className="text-base font-bold text-brand-purple-deep dark:text-brand-ivory font-arabic">
-                {isAr ? '2. لا تدريب على بيانات المستخدمين' : '2. No Model Training on User Data'}
+                {isAr ? '2. الخدمات الخارجية' : '2. External Services'}
               </h2>
               <p className="text-xs sm:text-sm text-brand-muted dark:text-brand-ivory/70 leading-relaxed">
                 {isAr
-                  ? 'لا نستخدم نصوص المستخدمين مطلقاً لتدريب أو صقل أي نماذج ذكاء اصطناعي، ولا نشارك البيانات مع أي طرف ثالث لأغراض إعلانية أو استخبارية.'
-                  : 'We never harvest user drafts for machine learning training datasets. Your words remain strictly your intellectual property.'}
+                  ? 'التدقيق العربي يجري على خادم دقّة. التشكيل يرسل نصك إلى tahadz.com (مشكال)، وتدقيق الإنجليزية وتحليلها إلى LanguageTool. ولكل خدمة سياستها في التعامل مع النص. دقّة لا تستخدم نصوصك لتدريب النماذج.'
+                  : 'Arabic proofreading runs on the DEQQA server. Diacritization sends your text to tahadz.com (Mishkal); English checking and analysis send it to LanguageTool. Each service applies its own data policy. DEQQA does not train models on your text.'}
               </p>
             </div>
 
@@ -80,12 +80,12 @@ export default function PrivacyPage() {
                 <Lock className="w-5 h-5 text-brand-gold-elegant" />
               </div>
               <h2 className="text-base font-bold text-brand-purple-deep dark:text-brand-ivory font-arabic">
-                {isAr ? '3. حفظ المفاتيح محلياً فقط (BYOK)' : '3. Local Key Storage Only'}
+                {isAr ? '3. مفتاح API الاختياري' : '3. Optional API Key'}
               </h2>
               <p className="text-xs sm:text-sm text-brand-muted dark:text-brand-ivory/70 leading-relaxed">
                 {isAr
-                  ? 'إذا قمت بإدخال مفتاح API اختياري، فإنه يُحفظ حصراً داخل متصفحك (LocalStorage) ولا يُرسل أو يُخزن في أي خادم تابع لنا.'
-                  : 'If you choose to input a personal API key, it is saved exclusively in your browser\'s local storage and is never persisted on our servers.'}
+                  ? 'مفتاح Gemini الاختياري يُحفظ في متصفحك، ويُرسَل مع طلب «تحسين الأسلوب» عبر خادم دقّة إلى Google مع نصك. لا تحفظه شيفرة دقّة.'
+                  : 'An optional Gemini key is stored in your browser. With each “Improve” request it passes through the DEQQA server to Google, along with your text. DEQQA code does not store it.'}
               </p>
             </div>
 
@@ -94,12 +94,12 @@ export default function PrivacyPage() {
                 <ShieldCheck className="w-5 h-5 text-brand-gold-elegant" />
               </div>
               <h2 className="text-base font-bold text-brand-purple-deep dark:text-brand-ivory font-arabic">
-                {isAr ? '4. تشفير الاتصال وحماية البيانات' : '4. End-to-End Encryption in Transit'}
+                {isAr ? '4. تشفير الاتصال' : '4. Encryption in Transit'}
               </h2>
               <p className="text-xs sm:text-sm text-brand-muted dark:text-brand-ivory/70 leading-relaxed">
                 {isAr
-                  ? 'تنتقل جميع البيانات عبر بروتوكولات HTTPS المشفرة وفق أحدث معايير الأمان لمنع أي اعتراض أو استراق.'
-                  : 'All communications between client and server are strictly encrypted using TLS/HTTPS to prevent interception.'}
+                  ? 'الاتصال بين متصفحك ودقّة، وبين دقّة والخدمات الخارجية، يجري عبر HTTPS. وهو ليس تشفيراً تاماً بين الطرفين: يقرأ الخادم النص ليعالجه.'
+                  : 'Connections between your browser and DEQQA, and from DEQQA to external services, use HTTPS. This is not end-to-end encryption: the server reads the text to process it.'}
               </p>
             </div>
           </div>

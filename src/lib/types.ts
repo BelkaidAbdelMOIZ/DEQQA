@@ -10,7 +10,11 @@ export type IssueCategory =
   | 'diacritics'
   | 'clunky_phrase';
 
+export type Confidence = 'high' | 'medium';
+
 export interface LinguisticIssue {
+  /** 'medium' issues are suggestions and are not applied. Absent = applied. */
+  confidence?: Confidence;
   id: string;
   category: IssueCategory;
   offset: number;

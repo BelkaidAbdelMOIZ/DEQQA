@@ -71,8 +71,8 @@ export const translations = {
     // Settings Modal
     settingsTitle: 'إعدادات المنظومة اللغوية',
     settingsDesc: 'خصص تفضيلات التدقيق اللغوي، المتغيرات الصوتية، ومفاتيح الذكاء الاصطناعي.',
-    aiKeyLabel: 'مفتاح الذكاء الاصطناعي الاختياري (Gemini أو OpenAI)',
-    aiKeyHint: 'النظام يعمل مجاناً 100% عبر المحركات المفتوحة والقواعد الدقيقة. يمكنك اختراعاً إدخال مفتاحك الشخصي لتفعيل الصياغة التوليدية المتقدمة دون تخزين أي مفاتيح على خوادمنا.',
+    aiKeyLabel: 'مفتاح Gemini الاختياري',
+    aiKeyHint: 'اختياري: مفتاح Google Gemini لتحسين الأسلوب. يُحفظ في متصفحك، ويُرسل عبر خادمنا إلى Google عند طلب التحسين دون أن نحفظه. مفاتيح OpenAI غير مدعومة حالياً.',
     saveSettings: 'حفظ الإعدادات',
     close: 'إغلاق',
 
@@ -118,7 +118,7 @@ export const translations = {
 
     // Footer
     footerDesc: 'المنصة الذكية المتخصصة في التدقيق اللغوي والتحسين الأسلوبي للنصوص العربية والإنجليزية بدقة ومهارة تعليمية.',
-    privacyNote: 'نحترم خصوصيتك: لا يتم تخزين أو بيع أو تدريب أي نماذج على نصوصك المدخلة مطلقاً.',
+    privacyNote: 'الخصوصية: لا نحفظ نصوصك. بعض الميزات ترسلها إلى خدمات خارجية، وتفصيلها في سياسة الخصوصية.',
     allRightsReserved: 'جميع الحقوق محفوظة لمشروع دقّة © 2026',
     aboutDeqqa: 'عن دقّة',
     privacyPolicy: 'سياسة الخصوصية',
@@ -197,8 +197,8 @@ export const translations = {
     // Settings Modal
     settingsTitle: 'Linguistic Engine Settings',
     settingsDesc: 'Configure language preferences, English dialects, and optional AI keys.',
-    aiKeyLabel: 'Optional Generative AI Key (Google Gemini or OpenAI)',
-    aiKeyHint: 'DEQQA operates 100% free with open engines and rule-based linguistic analyzers. You may optionally enter a personal free key to enable generative rewriting. Keys remain purely in your local browser.',
+    aiKeyLabel: 'Optional Google Gemini key',
+    aiKeyHint: 'Optional: a Google Gemini key for style improvement. Stored in your browser and passed through our server to Google on each request, without being saved. OpenAI keys are not supported yet.',
     saveSettings: 'Save Preferences',
     close: 'Close',
 
@@ -244,7 +244,7 @@ export const translations = {
 
     // Footer
     footerDesc: 'The intelligent bilingual writing and language assistant engineered for Arabic and English accuracy, style, and educational mastery.',
-    privacyNote: 'Strict Privacy: Submitted text is processed in memory and never permanently stored, harvested, or sold.',
+    privacyNote: 'Privacy: we do not save your text. Some features send it to external services; see the privacy policy.',
     allRightsReserved: 'All rights reserved to DEQQA Project © 2026',
     aboutDeqqa: 'About DEQQA',
     privacyPolicy: 'Privacy Policy',
